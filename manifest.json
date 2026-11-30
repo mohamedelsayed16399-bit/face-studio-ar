@@ -1,0 +1,12 @@
+{
+  "name": "استوديو الوجوه والفيديو",
+  "short_name": "استوديو الوجوه والفيديو",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": []
+}
