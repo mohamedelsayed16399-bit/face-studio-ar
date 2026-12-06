@@ -1042,6 +1042,48 @@ const TPL=[
   T(g,'الحوار الحصري والصور اللي محدش شافها',400,900,34,'#fff','#111');
   R(g,70,930,130,50,'#fff',4);for(let i=0;i<22;i++)R(g,78+i*5.4,936,i%3?2:3,38,'#000');
   T(g,'🔥 الأكثر مبيعًا',640,955,34,'#fff','#111');
+ }},
+{id:'eid',name:'عيد سعيد',ic:'🎉',face:{cx:400,cy:440,rx:118,ry:148},
+ draw(g,face,txt){
+  g.fillStyle=LG(g,0,0,0,H8,['#fff3c4','#ffd166','#ff9a5a']);g.fillRect(0,0,W8,H8);
+  const r=seeded(21);for(let i=0;i<40;i++)E(g,r()*W8,r()*H8,3+r()*5,3+r()*5,'rgba(255,255,255,.55)');
+  // bunting flags
+  g.strokeStyle='#7a4a10';g.lineWidth=4;g.beginPath();g.moveTo(0,40);g.quadraticCurveTo(400,150,800,40);g.stroke();
+  const cols=['#e63946','#2a9d8f','#4361ee','#f4a261','#9b5de5'];
+  for(let i=0;i<9;i++){const x=40+i*90,y=62+Math.sin(i/8*Math.PI)*38;P(g,[[x,y],[x+64,y],[x+32,y+62]],cols[i%5])}
+  // crescent + star
+  E(g,660,250,58,58,'#fff7d6');E(g,682,236,50,50,'#ffd166');T(g,'★',700,300,44,'#fff7d6');
+  // body (festive robe)
+  P(g,[[130,1000],[200,700],[600,700],[670,1000]],'#0f766e','#0b4f4a',5);
+  R(g,150,760,500,26,'#ffd166',10);
+  for(let i=0;i<7;i++)E(g,200+i*68,845,13,13,i%2?'#ffd166':'#fff');
+  face();
+  // party cap
+  P(g,[[400,180],[330,300],[470,300]],'#e63946','#7a1019',4);E(g,400,172,20,20,'#ffd166','#7a5a10',3);
+  R(g,170,880,460,86,'#7a1224',18);
+  T(g,txt||'عيد سعيد 🎉',400,924,54,'#ffe9a8');
+ }},
+{id:'ramadan',name:'رمضان كريم',ic:'🌙',face:{cx:400,cy:450,rx:118,ry:148},
+ draw(g,face,txt){
+  g.fillStyle=LG(g,0,0,0,H8,['#0b1030','#1b2a6b','#3a2a6a']);g.fillRect(0,0,W8,H8);
+  const r=seeded(31);for(let i=0;i<120;i++){g.fillStyle='rgba(255,255,255,'+(0.35+r()*0.6)+')';g.fillRect(r()*W8,r()*700,1+r()*2.5,1+r()*2.5)}
+  // crescent moon
+  E(g,150,170,74,74,'#ffe9a8');E(g,182,150,64,64,'#141c4d');T(g,'★',225,205,40,'#ffe9a8');
+  // hanging lanterns
+  const lantern=(x,y,s,c)=>{g.strokeStyle='#d9b43a';g.lineWidth=3;g.beginPath();g.moveTo(x,0);g.lineTo(x,y);g.stroke();R(g,x-16*s,y,32*s,12*s,'#d9b43a',4);P(g,[[x-24*s,y+12*s],[x+24*s,y+12*s],[x+16*s,y+58*s],[x-16*s,y+58*s]],c,'#7a5a10',3);E(g,x,y+35*s,9*s,13*s,'#fff3c4');R(g,x-10*s,y+58*s,20*s,10*s,'#d9b43a',4)};
+  lantern(120,90,1.1,'#e63946');lantern(680,70,1.3,'#2a9d8f');lantern(560,140,0.9,'#f4a261');
+  // mosque silhouette
+  g.fillStyle='#0a0e24';g.fillRect(0,830,W8,170);
+  R(g,300,740,200,110,'#0a0e24');E(g,400,740,90,60,'#0a0e24');R(g,392,640,16,50,'#0a0e24');E(g,400,632,12,12,'#ffe9a8');
+  R(g,90,700,36,150,'#0a0e24');P(g,[[82,700],[134,700],[108,650]],'#0a0e24');R(g,674,700,36,150,'#0a0e24');P(g,[[666,700],[718,700],[692,650]],'#0a0e24');
+  for(let i=0;i<6;i++)R(g,180+i*80,880,26,40,'#ffd166');
+  // body (galabeya)
+  P(g,[[140,1000],[210,720],[590,720],[660,1000]],'#f4efe0','#b9a470',4);
+  P(g,[[360,720],[440,720],[400,800]],'#d9b43a');
+  face();
+  // white cap
+  R(g,292,292,216,44,'#ffffff',10);g.strokeStyle='#d7d1bf';g.lineWidth=4;g.strokeRect(292,292,216,44);
+  T(g,txt||'رمضان كريم 🌙',400,955,52,'#ffe9a8','#0b1030');
  }}
 ];
 let tpCur=TPL[0];
