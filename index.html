@@ -48,6 +48,7 @@ select,input,button{max-width:100%}.row{flex-wrap:wrap}#swMode{width:100%;box-si
 <header>
 <h1>🎭 استوديو الوجوه والفيديو</h1>
 <div class="sub">كل حاجة بتتعمل على موبايلك. الصور مش بتترفع لأي مكان. للمرح بس.</div>
+<div class="note">ℹ️ أول مرة يحتاج إنترنت لتحميل كاشف الوجوه، وبعدها بيشتغل أوفلاين. الصور بتفضل على جهازك ومش بتترفع لأي مكان.</div>
 </header>
 <nav>
 <button data-t="swap" class="on">🔄 تبديل وجوه</button>
@@ -724,7 +725,7 @@ async function nnSwap0(srcImg,S,tgtImg,T,say,strength=1,keepMouth=false){
       g.save();g.globalAlpha=.9;g.drawImage(hl,0,0);g.restore();out._must=true}}}catch(e){}
   // quality gate: does the result still look like the source person? (ArcFace similarity of result vs source)
   try{if(IS_PHONE)throw 0;const k0=nnE.key,v0=nnE.emb;const e2=await nnEmbed(nnCrop(out,nnSim(nnKps(T),ARC_T),112),say),dot=(a,b)=>{let s=0,x=0,y=0;for(let i=0;i<512;i++){s+=a[i]*b[i];x+=a[i]*a[i];y+=b[i]*b[i]}return s/Math.sqrt(x*y+1e-9)};
-    nnE.key=k0;nnE.emb=v0;out._sim=dot(emb,e2);window.__nnSimMin=Math.min(window.__nnSimMin===undefined?1:window.__nnSimMin,out._sim);console.log('MUST sim',out._sim.toFixed(3))}catch(e){}
+    nnE.key=k0;nnE.emb=v0;out._sim=dot(emb,e2);window.__nnSimMin=Math.min(window.__nnSimMin===undefined?1:window.__nnSimMin,out._sim)}catch(e){}
   out._sm=sm;
   try{localStorage.removeItem('nnGuard')}catch(e){}
   return out;
