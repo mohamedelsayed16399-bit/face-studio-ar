@@ -5,7 +5,9 @@
 // أول مرة يحتاج إنترنت (مكتوبة صراحة في الواجهة كمان).
 // نماذج الـAI الكبيرة من HuggingFace مش هنا: الصفحة نفسها بتخزنها في
 // كاش 'nn-models-v1'، والـactivate بيحافظ عليه ومبيمسحوش.
-const CACHE = 'face-studio-ar-v6';
+const CACHE = 'face-studio-ar-v7';
+const PREFIX = 'face-studio-ar-';
+function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE && k !== CDN_CACHE && KEEP.indexOf(k) === -1; }
 const CDN_CACHE = 'face-studio-ar-cdn-v1';
 const KEEP = [CACHE, CDN_CACHE, 'nn-models-v1'];
 const CORE = ['./', './index.html'];
@@ -18,7 +20,7 @@ function isCDN(url) {
   return CDN_PREFIXES.some(function (p) { return url.indexOf(p) === 0; });
 }
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => KEEP.indexOf(k) === -1).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter(isOwnCache).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   if (isCDN(e.request.url)) {
