@@ -53,10 +53,10 @@ select,input,button{max-width:100%}.row{flex-wrap:wrap}#swMode{width:100%;box-si
 <div class="note">ℹ️ أول مرة يحتاج إنترنت لتحميل كاشف الوجوه، وبعدها بيشتغل أوفلاين. الصور بتفضل على جهازك ومش بتترفع لأي مكان.</div>
 </header>
 <nav>
-<button data-t="swap" class="on">🔄 تبديل وجوه</button>
-<button data-t="tpl">🎭 شخصيات</button>
-<button data-t="vid">🎬 فيديو</button>
-<button data-t="vf">🎞️ وش بفيديو</button>
+<button data-t="swap" class="on"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.7" cy="10" r="1.25" fill="currentColor"/><circle cx="15.3" cy="10" r="1.25" fill="currentColor"/><path d="M7.8 14.2c1 1.7 2.5 2.6 4.2 2.6s3.2-.9 4.2-2.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> تعديل وجوه</button>
+<button data-t="tpl"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-6l2 3-1.7 1-2.3-3.4L9.7 21 8 20l2-3H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 3.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Zm5 1.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg> شخصيات</button>
+<button data-t="vid"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 5.5A1.5 1.5 0 0 1 4.5 4h9A1.5 1.5 0 0 1 15 5.5v13A1.5 1.5 0 0 1 13.5 20h-9A1.5 1.5 0 0 1 3 18.5v-13Zm13.4 4.2 4.1-2.4c.5-.3 1.1 0 1.1.6v8.2c0 .6-.6.9-1.1.6l-4.1-2.4V9.7Z"/></svg> فيديو</button>
+<button data-t="vf"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1.2l3.4-2a.8.8 0 0 1 1.2.7v12.2a.8.8 0 0 1-1.2.7l-3.4-2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Zm4.5 2.2a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2ZM8 15.6h6c-.4-1.6-1.5-2.6-3-2.6s-2.6 1-3 2.6Z"/></svg> وش في فيديو</button>
 </nav>
 <main>
 
@@ -635,7 +635,10 @@ function nnKps(F){ // 5 points from the MediaPipe landmarks: eyes, nose tip, mou
   return[av(0,1,2,3),av(4,5,6,7),w[8],w[11],w[12]];
 }
 // working resolution cap: a 12 MP phone photo used to build several full-size buffers per swap and kill the tab
-const nnCap=()=>window.__cap||(IS_PHONE?1600:2400);
+const nnCap=()=>{if(window.__cap)return window.__cap;const dm=navigator.deviceMemory||4;
+  if(!IS_PHONE)return dm<=4?1600:2400;
+  // Galaxy A16 class phones (4 GB) were crashing the tab at 1200+: cap before the model, not after
+  return dm<=4?900:dm<=6?1100:1400;}
 function capImg(img,CAP){const m=Math.max(img.width,img.height);if(!CAP||m<=CAP)return img;const k=CAP/m,c=mk(Math.round(img.width*k),Math.round(img.height*k)),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,c.width,c.height);return c}
 function scaleFace(F,k){if(!F||k===1)return F;const sc=a=>a&&a.map(p=>[p[0]*k,p[1]*k]),G={...F};
   ['P','W','A','L'].forEach(n=>{if(F[n])G[n]=sc(F[n])});
@@ -900,7 +903,10 @@ $('#swGo').onclick=()=>{
         out=await nnSwap(imgB,S,out,tg[k],say,$('#nnStr').value/100,$('#nnMouth').checked);
         if(enh>0){try{out=await nnEnhance(out,tg[k],say,enh)}catch(e){say('المحسّن مشتغلش ('+(e.message||e)+')، هكمل من غيره')}}
       }if(window.__nnSimMin!==undefined&&window.__nnSimMin<(window.nnGate===undefined?0.12:window.nnGate)){window.__nnHeld=out;prog(null);say('⚠️ النتيجة طلعت مش طبيعية (التشابه مع وش المصدر '+Math.round(Math.max(0,window.__nnSimMin)*100)+'% بس) فمعرضتهاش عشان متتشوهش. جرّب صورة مصدر وشها واضح من قدّام وبدون مكياج عين تقيل أو نضارة.');return}
-      watermark(out);showResult(out);prog(null);say('تمّ ✅ ('+((performance.now()-t0)/1000).toFixed(1)+' ث)'+(kA<1?' — اشتغلت على '+CAP+' بكسل':'') )}catch(e){prog(null);say(window.__nnCancel?'اتلغى.':'تعذّر تشغيل النموذج في المتصفح ده: '+(e.message||e)+'. استخدم وضع المورف.')}})();
+      watermark(out);showResult(out);prog(null);say('تمّ ✅ ('+((performance.now()-t0)/1000).toFixed(1)+' ث)'+(kA<1?' — اشتغلت على '+CAP+' بكسل':'') )}catch(e){prog(null);
+        if(!window.__nnCancel&&!window.__nnRetried&&CAP>640){window.__nnRetried=1;window.__cap=Math.max(640,Math.round(CAP*.65));
+          say('اتصغّرت الصورة عشان جهازك ('+window.__cap+' بكسل) وبجرّب تاني...');setTimeout(()=>$('#swGo').click(),400);return}
+        say(window.__nnCancel?'اتلغى.':'تعذّر تشغيل النموذج في المتصفح ده: '+(e.message||e)+'. استخدم وضع المورف.')}})();
     return;
   }
   if($('#swMode').value==='morph'){
@@ -1595,4 +1601,4 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 </div>
 <script src="./install.js" defer></script>
 </body>
-  </html>
+                                   </html>
