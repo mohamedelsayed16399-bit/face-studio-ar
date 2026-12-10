@@ -28,6 +28,8 @@ input[type=file]{display:none}
 select,input[type=text],input[type=range]{background:#2a2540;color:#f3efe6;border:1px solid #3d3660;border-radius:8px;padding:8px;font-size:15px}
 input[type=text]{width:100%}input[type=range]{padding:0;width:140px}
 canvas.view{width:100%;height:auto;background:#0b0a12;border-radius:10px;touch-action:manipulation;display:block}
+#progWrap{flex:1;height:10px;background:#2a2740;border-radius:6px;overflow:hidden}
+#progWrap i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c5cff,#39d0a0);transition:width .2s}
 .status{font-size:13px;color:#b9b2c9;min-height:18px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .grid button{padding:8px 2px;border:2px solid transparent;border-radius:10px;background:#2a2540;color:#f3efe6;font-size:13px}
@@ -43,8 +45,7 @@ canvas.view{width:100%;height:auto;background:#0b0a12;border-radius:10px;touch-a
 video{width:100%;border-radius:10px;background:#000}
 select,input,button{max-width:100%}.row{flex-wrap:wrap}#swMode{width:100%;box-sizing:border-box;text-overflow:ellipsis}
 </style>
-<style id="tap44-sim2">/* sim-fix round 2 batch C: tap targets >=44px (checkbox/range 32px) */button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]{min-height:44px;min-width:44px}input,select{min-height:44px}input[type="checkbox"],input[type="radio"]{min-width:32px;min-height:32px}input[type="range"]{min-height:32px}input[type="hidden"]{min-height:0;min-width:0}label.b{min-height:44px;display:inline-flex;align-items:center;justify-content:center}</style>
-<style id="zoom200-sim4">/* sim-fix round 4: zoom 200% (195px) — nav wraps 2x2 instead of overflowing */@media (max-width:300px){nav{flex-wrap:wrap}nav button{flex:1 1 40%}input[type=range]{width:min(140px,100%)}.grid{grid-template-columns:repeat(2,1fr)}}</style></head>
+<style id="tap44-sim2">/* sim-fix round 2 batch C: tap targets >=44px (checkbox/range 32px) */button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]{min-height:44px;min-width:44px}input,select{min-height:44px}input[type="checkbox"],input[type="radio"]{min-width:32px;min-height:32px}input[type="range"]{min-height:32px}input[type="hidden"]{min-height:0;min-width:0}label.b{min-height:44px;display:inline-flex;align-items:center;justify-content:center}</style></head>
 <body>
 <header>
 <h1>🎭 استوديو الوجوه والفيديو</h1>
@@ -98,6 +99,7 @@ select,input,button{max-width:100%}.row{flex-wrap:wrap}#swMode{width:100%;box-si
 <div class="row"><button class="b" id="swDl" disabled>💾 حمّل الصورة</button><button class="b g" id="swShare" disabled>📤 شارك</button><button class="b g" id="swToVid" disabled>🎬 ضيفها للفيديو</button><button class="b g" id="swBA" disabled>↔️ حمّل قبل وبعد</button></div>
 <div class="row"><button class="b" id="lightBtn" type="button">⚡ وضع خفيف (من غير تحميل 415 ميجا، أسرع وأخف على الموبايل)</button></div>
 <div class="status" id="swSt"></div>
+<div class="row" id="progRow" style="display:none"><div id="progWrap"><i id="progFill"></i></div><button class="b r" id="progX" type="button">إلغاء</button></div>
 <div class="note">النتيجة عليها علامة صغيرة "للمرح". استخدم صور ناس موافقة بس.</div>
 </div>
 </section>
@@ -198,6 +200,9 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 // and a single neural swap used to leave ~10 full-size buffers behind (that is the memory creep)
 const freeC=(...cs)=>{for(const c of cs){if(!c)continue;try{c.width=0;c.height=0}catch(e){}}};
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+// progress bar + cancel for the long neural steps (the 415 MB download had no feedback and no way out)
+const prog=(p,lab)=>{const r=$('#progRow'),f=$('#progFill');if(!r||!f)return;if(p===null||p===undefined){r.style.display='none';f.style.width='0%';return}r.style.display='';f.style.width=Math.max(3,Math.min(100,p))+'%';if(lab)$('#swSt').textContent=lab};
+window.__prog=prog;
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));
@@ -571,7 +576,7 @@ async function nnFetch(u,say,label){
   let putP=null;
   if(!r){r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);if(cache)putP=cache.put(u,r.clone()).catch(()=>{})}
   const tot=+r.headers.get('content-length')||0,rd=r.body.getReader();let res;
-  if(tot){const out=new Uint8Array(tot);let got=0;for(;;){const {done,value}=await rd.read();if(done)break;out.set(value,got);got+=value.length;say(label+' '+(got/1048576|0)+' / '+(tot/1048576|0)+' ميجا')}res=out}
+  if(tot){const out=new Uint8Array(tot);let got=0;for(;;){if(window.__nnCancel)throw new Error('اتلغى');const {done,value}=await rd.read();if(done)break;out.set(value,got);got+=value.length;say(label+' '+(got/1048576|0)+' / '+(tot/1048576|0)+' ميجا');if(window.__prog)window.__prog(got/tot*100,label+' '+(got/1048576|0)+' من '+(tot/1048576|0)+' ميجا')}res=out}
   else res=new Uint8Array(await r.arrayBuffer());
   if(putP)await putP;
   return res;
@@ -627,8 +632,13 @@ function nnKps(F){ // 5 points from the MediaPipe landmarks: eyes, nose tip, mou
   const w=F.W,av=(...i)=>[i.reduce((a,k)=>a+w[k][0],0)/i.length,i.reduce((a,k)=>a+w[k][1],0)/i.length];
   return[av(0,1,2,3),av(4,5,6,7),w[8],w[11],w[12]];
 }
-function nnSim(src,dst){
-  const n=src.length;let sx=0,sy=0,dx=0,dy=0;for(let i=0;i<n;i++){sx+=src[i][0];sy+=src[i][1];dx+=dst[i][0];dy+=dst[i][1]}sx/=n;sy/=n;dx/=n;dy/=n;
+// working resolution cap: a 12 MP phone photo used to build several full-size buffers per swap and kill the tab
+const nnCap=()=>window.__cap||(IS_PHONE?1600:2400);
+function capImg(img,CAP){const m=Math.max(img.width,img.height);if(!CAP||m<=CAP)return img;const k=CAP/m,c=mk(Math.round(img.width*k),Math.round(img.height*k)),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,0,0,c.width,c.height);return c}
+function scaleFace(F,k){if(!F||k===1)return F;const sc=a=>a&&a.map(p=>[p[0]*k,p[1]*k]),G={...F};
+  ['P','W','A','L'].forEach(n=>{if(F[n])G[n]=sc(F[n])});
+  ['cx','cy','rx','ry','vb'].forEach(n=>{if(F[n]!==undefined)G[n]=F[n]*k});return G}
+function nnSim(src,dst){  const n=src.length;let sx=0,sy=0,dx=0,dy=0;for(let i=0;i<n;i++){sx+=src[i][0];sy+=src[i][1];dx+=dst[i][0];dy+=dst[i][1]}sx/=n;sy/=n;dx/=n;dy/=n;
   let nr=0,ni=0,dn=0;for(let i=0;i<n;i++){const zx=src[i][0]-sx,zy=src[i][1]-sy,wx=dst[i][0]-dx,wy=dst[i][1]-dy;nr+=zx*wx+zy*wy;ni+=zx*wy-zy*wx;dn+=zx*zx+zy*zy}
   const a=nr/dn,b=ni/dn;return[a,b,-b,a,dx-(a*sx-b*sy),dy-(b*sx+a*sy)];
 }
@@ -870,18 +880,25 @@ $('#swGo').onclick=()=>{
   }
   if($('#swMode').value==='nn'){
     if(!swB.img){$('#swSt').textContent='اختار الصورة التانية';return}
-    const T=swA.pick(),S=swB.pick();
-    if(!T||!S||!T.W||!S.W){$('#swSt').textContent='محتاج وش في كل صورة';return}
+    const T0=swA.pick(),S0=swB.pick();
+    if(!T0||!S0||!T0.W||!S0.W){$('#swSt').textContent='محتاج وش في كل صورة';return}
     const say=t=>{$('#swSt').textContent=t};
     if(!nnS&&!confirm(NN_ASK()))return;
+    window.__nnCancel=false;
+    // big phone photos (12 MP) were building full-size buffers and killing the tab: work at a capped size instead
+    const CAP=nnCap(),kA=Math.min(1,CAP/Math.max(swA.img.width,swA.img.height)),kB=Math.min(1,CAP/Math.max(swB.img.width,swB.img.height));
+    const imgA=capImg(swA.img,CAP),imgB=capImg(swB.img,CAP),S=scaleFace(S0,kB);
     (async()=>{try{const t0=performance.now();const enh=$('#nnEnh').value/100;window.__nnSimMin=undefined;
-      const tg=swA.sel.length?swA.sel.map(i=>swA.faces[i]).filter(f=>f.W&&f.P):($('#nnAll').checked?swA.faces.filter(f=>f.W&&f.P):[T]);let out=swA.img;
+      const tg0=swA.sel.length?swA.sel.map(i=>swA.faces[i]).filter(f=>f.W&&f.P):($('#nnAll').checked?swA.faces.filter(f=>f.W&&f.P):[T0]);
+      const tg=tg0.map(f=>scaleFace(f,kA));let out=imgA;
+      if(kA<1||kB<1)say('بصغّر الصورة لـ '+CAP+' بكسل عشان الموبايل ميقفلش...');
       for(let k=0;k<tg.length;k++){
+        if(window.__nnCancel)throw new Error('اتلغى');
         if(tg.length>1)say('وش '+(k+1)+' من '+tg.length+'...');
-        out=await nnSwap(swB.img,S,out,tg[k],say,$('#nnStr').value/100,$('#nnMouth').checked);
+        out=await nnSwap(imgB,S,out,tg[k],say,$('#nnStr').value/100,$('#nnMouth').checked);
         if(enh>0){try{out=await nnEnhance(out,tg[k],say,enh)}catch(e){say('المحسّن مشتغلش ('+(e.message||e)+')، هكمل من غيره')}}
-      }if(window.__nnSimMin!==undefined&&window.__nnSimMin<(window.nnGate===undefined?0.12:window.nnGate)){window.__nnHeld=out;say('⚠️ النتيجة طلعت مش طبيعية (التشابه مع وش المصدر '+Math.round(Math.max(0,window.__nnSimMin)*100)+'% بس) فمعرضتهاش عشان متتشوهش. جرّب صورة مصدر وشها واضح من قدّام وبدون مكياج عين تقيل أو نضارة.');return}
-      watermark(out);showResult(out);say('تمّ ✅ ('+((performance.now()-t0)/1000).toFixed(1)+' ث)')}catch(e){say('تعذّر تشغيل النموذج في المتصفح ده: '+(e.message||e)+'. استخدم وضع المورف.')}})();
+      }if(window.__nnSimMin!==undefined&&window.__nnSimMin<(window.nnGate===undefined?0.12:window.nnGate)){window.__nnHeld=out;prog(null);say('⚠️ النتيجة طلعت مش طبيعية (التشابه مع وش المصدر '+Math.round(Math.max(0,window.__nnSimMin)*100)+'% بس) فمعرضتهاش عشان متتشوهش. جرّب صورة مصدر وشها واضح من قدّام وبدون مكياج عين تقيل أو نضارة.');return}
+      watermark(out);showResult(out);prog(null);say('تمّ ✅ ('+((performance.now()-t0)/1000).toFixed(1)+' ث)'+(kA<1?' — اشتغلت على '+CAP+' بكسل':'') )}catch(e){prog(null);say(window.__nnCancel?'اتلغى.':'تعذّر تشغيل النموذج في المتصفح ده: '+(e.message||e)+'. استخدم وضع المورف.')}})();
     return;
   }
   if($('#swMode').value==='morph'){
@@ -1517,8 +1534,17 @@ $('#vfGo').onclick=()=>vfRun(15);
 $('#vfPrev3').onclick=()=>vfRun(3);
 $('#vfStop').onclick=()=>{vf.cancel=true;$('#vfSt').textContent='اتلغى.'};
 
+$('#progX').onclick=()=>{window.__nnCancel=true;prog(null);$('#swSt').textContent='اتلغى.'};
 document.querySelectorAll('.fhBox').forEach(b=>b.onchange=()=>{FH=b.checked;document.querySelectorAll('.fhBox').forEach(x=>x.checked=FH)});
-try{if(localStorage.getItem('nnGuard')){localStorage.removeItem('nnGuard');localStorage.setItem('nnBlocked','1')}}catch(e){}
+try{
+  if(localStorage.getItem('nnGuard')){
+    localStorage.removeItem('nnGuard');
+    // one interruption is usually the tab being closed mid-download, not the model crashing.
+    // It used to lock the good mode forever after a single close; now it takes two in a row.
+    const hits=(+(localStorage.getItem('nnHits')||0))+1;localStorage.setItem('nnHits',hits);
+    if(hits>=2)localStorage.setItem('nnBlocked','1');else{window.__nnInterrupted=hits;setTimeout(()=>toast('آخر مرة الصفحة اتقفلت أثناء تشغيل الموديل الذكي. جرّبه تاني عادي.'),1500)}
+  }
+}catch(e){}
 if(IS_PHONE){
   $('#nnModel').value='ss';[...$('#nnModel').options].forEach(o=>{if(o.value!=='ss')o.remove()});
   $('#nnEnh').value=0;$('#nnEnhV').textContent='0%';$('#vfSize').value='360';$('#vfNnFps').value='3';
@@ -1567,4 +1593,4 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 </div>
 <script src="./install.js" defer></script>
 </body>
-  </html>
+</html>
