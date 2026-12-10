@@ -64,7 +64,8 @@ select,input,button{max-width:100%}.row{flex-wrap:wrap}#swMode{width:100%;box-si
 <div class="card">
 <h3>١. اختار الطريقة</h3>
 <div class="row">
-<select id="swMode"><option value="nn">🤖 بدّل بوش من صورة تانية (ذكاء اصطناعي، الأحسن)</option><option value="nns">🔁 بدّل الوجوه المختارة مع بعض في نفس الصورة (ذكاء اصطناعي)</option><option value="one">صورة واحدة فيها وشّين أو أكتر (بدّلهم)</option><option value="two">صورتين (حط وش صورة على صورة تانية)</option><option value="morph">🧬 مورف: دمج وشّين بسلايدر (دايمًا شكله حلو)</option></select>
+<select id="swMode"><option value="nn">🤖 بدّل بوش من صورة تانية (ذكاء اصطناعي، الأحسن)</option><option value="nns">🔁 بدّل الوجوه المختارة مع بعض في نفس الصورة (ذكاء اصطناعي)</option><option value="one">صورة واحدة فيها وشّين (تبديل بينهم — تحسين مش هوية)</option><option value="two">صورتين: تحسين ودمج (مش تبديل هوية)</option><option value="morph">🧬 مورف: دمج وشّين بسلايدر (دايمًا شكله حلو)</option></select>
+<div class="status" id="modeNote" style="display:none"></div>
 </div>
 </div>
 <div class="card">
@@ -97,7 +98,7 @@ select,input,button{max-width:100%}.row{flex-wrap:wrap}#swMode{width:100%;box-si
 <canvas class="view" id="swOut" width="300" height="150"></canvas>
 <div class="row" id="baRow" style="display:none"><span class="note">بعد</span><input type="range" id="baSl" min="0" max="100" value="100" style="flex:1"><span class="note">قبل</span></div>
 <div class="row"><button class="b" id="swDl" disabled>💾 حمّل الصورة</button><button class="b g" id="swShare" disabled>📤 شارك</button><button class="b g" id="swToVid" disabled>🎬 ضيفها للفيديو</button><button class="b g" id="swBA" disabled>↔️ حمّل قبل وبعد</button></div>
-<div class="row"><button class="b" id="lightBtn" type="button">⚡ وضع خفيف (من غير تحميل 415 ميجا، أسرع وأخف على الموبايل)</button></div>
+<div class="row"><button class="b" id="lightBtn" type="button">⚡ وضع خفيف: تحسين وتجميل بس — مش بينقل ملامح (من غير أي تحميل)</button></div>
 <div class="status" id="swSt"></div>
 <div class="row" id="progRow" style="display:none"><div id="progWrap"><i id="progFill"></i></div><button class="b r" id="progX" type="button">إلغاء</button></div>
 <div class="note">النتيجة عليها علامة صغيرة "للمرح". استخدم صور ناس موافقة بس.</div>
@@ -550,7 +551,8 @@ $('#swMode').onchange=()=>{
   $('#swATitle').textContent=md==='morph'?'الصورة الأولى':two?'الصورة الأساسية (اللي هتتغير)':'الصورة';
   $('#swShuf').style.display=two?'none':'';
   $('#nnEnhRow').style.display=(md==='nn'||md==='nns')?'':'none';$('#swMtRow').style.display=md==='morph'?'':'none';$('#swMRow2').style.display=md==='morph'?'':'none';
-  $('#swGo').textContent=md==='morph'?'🧬 اعمل المورف':'🔄 بدّل الوجوه';
+  $('#swGo').textContent=md==='morph'?'🧬 اعمل المورف':((md==='two'||md==='one')?'🎨 حسّن ودمج':'🔄 بدّل الوجوه');
+  {const nt=$('#modeNote');if(nt){const light=(md==='two'||md==='one');nt.style.display=light?'':'none';if(light)nt.textContent='⚠️ الوضع ده بيحسّن ويدمج الوشّين — مش بينقل ملامح شخص تاني. التبديل الحقيقي في «بدّل بوش من صورة تانية» (بينزّل الموديل مرة واحدة وبعدها بيبقى محفوظ).';}}
 };
 let swBefore=null;
 $('#nnStr').oninput=()=>{$('#nnStrV').textContent=$('#nnStr').value+'%'};
@@ -927,7 +929,7 @@ $('#swGo').onclick=()=>{
     putLayer(g,faceLayer(orig,P,Q,out.width,out.height,orig));
     freeC(orig);
   }
-  watermark(out);showResult(out);$('#swSt').textContent='تمّ ✅';
+  watermark(out);showResult(out);$('#swSt').textContent='تمّ ✅ تحسين ودمج (مش تبديل هوية — ده محتاج الوضع الذكي).';
   $('#swOut').scrollIntoView({behavior:'smooth',block:'center'});
 };
 $('#swShuf').onclick=()=>{
@@ -937,7 +939,7 @@ $('#swShuf').onclick=()=>{
   const orig=mk(out.width,out.height);orig.getContext('2d').drawImage(swA.img,0,0);
   for(let i=0;i<n;i++)putLayer(g,faceLayer(orig,swA.faces[(i+1)%n],swA.faces[i],out.width,out.height,orig));
   freeC(orig);
-  watermark(out);showResult(out);$('#swSt').textContent='اتخلطوا '+n+' وجوه ✅';
+  watermark(out);showResult(out);$('#swSt').textContent='اتخلطوا '+n+' وجوه ✅ (خلط وتحسين، مش تبديل هوية).';
 };
 function dlCanvas(cv,name){cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')}
 function shareCanvas(cv,name){
@@ -1554,7 +1556,7 @@ if(nnBlocked()||(navigator.deviceMemory&&navigator.deviceMemory<=2)){
   $('#swSt').textContent=$('#vfSt').textContent='⚠️ الموديل الذكي قفل الصفحة المرة اللي فاتت (الرام مش كفاية). حوّلتك للوضع الخفيف. تقدر ترجع للذكي من القايمة وهيسألك قبلها.';
 }
 $('#swMode').onchange();$('#vfMode').onchange();
-$('#lightBtn').onclick=()=>{$('#swMode').value='two';$('#vfMode').value='photo';$('#swMode').onchange();$('#vfMode').onchange();$('#swSt').textContent='⚡ الوضع الخفيف شغّال: بدون موديل ذكي. الجودة أقل لكن أسرع وأخف. ارجع للذكي من القايمة فوق.'};
+$('#lightBtn').onclick=()=>{$('#swMode').value='two';$('#vfMode').value='photo';$('#swMode').onchange();$('#vfMode').onchange();$('#swSt').textContent='⚡ الوضع الخفيف شغّال: بيحسّن ويدمج الوش — مش بيبدّل الهوية. لو عايز تبديل حقيقي ارجع لـ«بدّل بوش من صورة تانية» (تحميل مرة واحدة بس).'};
 /* الإعدادات بتفضل محفوظة: الوضع والقوة والتحسين واختيارات الوش مش هتترجع للافتراضي كل مرة */
 (()=>{try{
   const K='swSet1',ids=['swMode','nnModel','nnStr','nnEnh','nnMouth','nnEyes','nnBrows','nnAll','swMFace'];
@@ -1593,4 +1595,4 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 </div>
 <script src="./install.js" defer></script>
 </body>
-</html>
+  </html>
