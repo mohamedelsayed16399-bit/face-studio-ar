@@ -5,7 +5,7 @@
 // أول مرة يحتاج إنترنت (مكتوبة صراحة في الواجهة كمان).
 // نماذج الـAI الكبيرة من HuggingFace مش هنا: الصفحة نفسها بتخزنها في
 // كاش 'nn-models-v1'، والـactivate بيحافظ عليه ومبيمسحوش.
-const CACHE = 'face-studio-ar-v7';
+const CACHE = 'face-studio-ar-v7-b00fcfd1';
 const PREFIX = 'face-studio-ar-';
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== CACHE && k !== CDN_CACHE && KEEP.indexOf(k) === -1; }
 const CDN_CACHE = 'face-studio-ar-cdn-v1';
